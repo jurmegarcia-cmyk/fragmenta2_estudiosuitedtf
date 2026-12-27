@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fragmenta2 DTF Suite — Pliego Studio + Semitonos Inteligentes</title>
+  <style>
+    :root {
+      --bg-app: #0d0f12;
+      --bg-panel: #15181e;
+      --bg-card: #1c2028;
+      --bg-input: #101217;
+      --border: #2a303c;
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent: #00e5ff;
+      --accent-hover: #00c4db;
+      --accent-soft: rgba(0, 229, 255, 0.12);
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg-app);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      font-size: 13px;
+    }
+
+    /* TOP NAV */
+    .topbar {
+      height: 52px;
+      background: #111419;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      flex-shrink: 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      font-size: 14px;
+    }
+    .brand span {
+      background: var(--accent);
+      color: #000;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 900;
+    }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--bg-input);
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+      padding: 7px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.15s;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #000;
+    }
+    .tab-btn:hover:not(.active) { color: var(--text); }
+
+    /* MAIN LAYOUT */
+    .workspace-view {
+      display: none;
+      flex: 1;
+      overflow: hidden;
+    }
+    .workspace-view.active {
+      display: flex;
+    }
+
+    .sidebar {
+      width: 340px;
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .sidebar-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .section-head h2, .panel-section h2 {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+    .badge {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .badge.warn { background: rgba(245, 158, 11, 0.15); color: var(--warning); }
+    .badge.ok { background: rgba(16, 185, 129, 0.15); color: var(--success); }
+
+    /* INPUTS & CONTROLS */
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+    input[type="number"], select, input[type="text"] {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      outline: none;
+    }
+    input[type="number"]:focus, select:focus { border-color: var(--accent); }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .upload-zone {
+      border: 1.5px dashed var(--border);
+      border-radius: 8px;
+      padding: 16px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.15s;
+      background: var(--bg-input);
+    }
+    .upload-zone:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .upload-zone strong { display: block; margin-bottom: 4px; color: var(--text); }
+    .upload-zone small { color: var(--text-muted); font-size: 11px; }
+
+    .toggle {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .toggle input { margin-top: 2px; accent-color: var(--accent); }
+    .toggle small { display: block; color: var(--text-muted); font-size: 10.5px; margin-top: 2px; }
+
+    /* BUTTONS */
+    .btn {
+      padding: 9px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+      transition: 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:hover { border-color: var(--text-muted); }
+    .btn-primary {
+      background: var(--accent);
+      color: #000;
+      border-color: var(--accent);
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-success {
+      background: var(--success);
+      color: #000;
+      border-color: var(--success);
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.12);
+      color: var(--danger);
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+    .btn-danger:hover { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 5px 8px; font-size: 11px; }
+
+    .seg-control {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: var(--bg-input);
+      padding: 3px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    .seg-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 5px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .seg-btn.active { background: var(--bg-card); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.4); }
+
+    /* METRICS */
+    .metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .metric-box {
+      background: var(--bg-input);
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    .metric-box strong { display: block; font-size: 14px; color: var(--accent); }
+    .metric-box span { font-size: 10.5px; color: var(--text-muted); }
+    .progress-track {
+      height: 6px;
+      background: var(--bg-input);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.2s;
+    }
+
+    /* INVENTORY LIST */
+    .inventory-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 160px;
+      overflow-y: auto;
+    }
+    .inv-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      padding: 6px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .inv-item.selected { border-color: var(--accent); background: var(--accent-soft); }
+    .inv-thumb { width: 32px; height: 32px; object-fit: contain; background: #000; border-radius: 4px; }
+    .inv-info { flex: 1; min-width: 0; }
+    .inv-info strong { display: block; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .inv-info small { color: var(--text-muted); font-size: 10px; }
+
+    /* CANVAS AREA */
+    .canvas-stage {
+      flex: 1;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #0a0b0e;
+    }
+    .floating-bar {
+      height: 40px;
+      background: rgba(21, 24, 30, 0.92);
+      border-bottom: 1px solid var(--border);
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+    .viewport {
+      flex: 1;
+      overflow: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      position: relative;
+    }
+    .bg-checker {
+      background-image:
+        linear-gradient(45deg, #252830 25%, transparent 25%),
+        linear-gradient(-45deg, #252830 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #252830 75%),
+        linear-gradient(-45deg, transparent 75%, #252830 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+      background-color: #1a1d24;
+    }
+    .bg-white { background: #f8fafc; }
+    .bg-black { background: #09090b; }
+
+    canvas {
+      box-shadow: 0 12px 40px rgba(0,0,0,0.65);
+      border: 1px solid var(--border);
+      max-width: none;
+    }
+
+    /* SMART ANALYZER CARD */
+    .analysis-box {
+      background: rgba(0, 229, 255, 0.06);
+      border: 1px solid rgba(0, 229, 255, 0.25);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 11px;
+      line-height: 1.4;
+    }
+    .analysis-box strong { color: var(--accent); display: block; margin-bottom: 3px; }
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .preset-btn {
+      padding: 7px 6px;
+      font-size: 11px;
+      text-align: left;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .preset-btn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+
+    details summary {
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      user-select: none;
+    }
+    details[open] summary { margin-bottom: 8px; color: var(--text); }
+
+    .helper { font-size: 10.5px; color: var(--text-muted); line-height: 1.35; }
+    .empty-msg { color: var(--text-muted); font-size: 11px; text-align: center; padding: 10px 4px; }
+
+    @media (max-width: 900px) {
+      .workspace-view.active { flex-direction: column; overflow-y: auto; }
+      .sidebar { width: 100%; max-height: 55vh; border-right: none; border-bottom: 1px solid var(--border); }
+      .viewport { min-height: 50vh; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BARRA SUPERIOR -->
+  <header class="topbar">
+    <div class="brand">
+      FRAGMENTA2 <span>DTF SUITE</span>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="sheet" role="tab">1. Armador de Pliegos DTF</button>
+      <button class="tab-btn" data-tab="halftone" role="tab">2. Semitonos Inteligentes</button>
+    </nav>
+    <div style="font-size:11px; color:var(--text-muted);">300 DPI Real · Offline Ready</div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- VISTA 1: ARMADOR DE PLIEGOS DTF                           -->
+  <!-- ========================================================= -->
+  <div id="view-sheet" class="workspace-view active">
+    <aside class="sidebar">
+      <div class="sidebar-scroll">
+
+        <!-- 1. Medidas -->
+        <section class="panel-section">
+          <div class="section-head">
+            <h2>Medidas (CM)</h2>
+            <span class="badge" id="sheet-px-badge">6850×11811px (80.9MP)</span>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label>Ancho (cm)</label>
+              <input type="number" id="sheet-w" value="58" min="10" max="120" step="0.5" />
+            </div>
+            <div class="field">
+              <label>Alto (cm)</label>
+              <input type="number" id="sheet-h" value="100" min="10" max="300" step="1" />
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Subir Diseños -->
+        <section class="panel-section">
+          <h2>Diseños</h2>
+          <label class="upload-zone">
+            <input type="file" id="sheet-upload" accept="image/png,image/jpeg,image/webp" multiple hidden />
+            <strong>+ Subir Imágenes</strong>
+            <small>PNG, JPG, WEBP · Entran a tamaño real 300 DPI</small>
+          </label>
+          <label class="toggle">
+            <input type="checkbox" id="opt-autotrim" checked />
+            <div>
+              Auto-recorte (Trim)
+              <small>Elimina bordes transparentes vacíos al cargar.</small>
+            </div>
+          </label>
+          <ul id="sheet-inventory" class="inventory-list">
+            <li class="empty-msg">Sube tus diseños o envíalos desde Semitonos.</li>
+          </ul>
+        </section>
+
+        <!-- 3. Telemetría -->
+        <section class="panel-section">
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <strong id="metric-height">0.0 de 100 cm</strong>
+              <span>Usado de alto</span>
+            </div>
+            <div class="metric-box">
+              <strong id="metric-eff">0%</strong>
+              <span>Aprovechado</span>
+            </div>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="metric-bar"></div></div>
+        </section>
+
+        <!-- 4. Herramientas -->
+        <section class="panel-section">
+          <h2>Herramientas de Pliego</h2>
+          <div class="field">
+            <label>Separación entre diseños (cm)</label>
+            <input type="number" id="sheet-gap" value="0.5" min="0" max="5" step="0.1" />
+          </div>
+          <button class="btn btn-primary" id="btn-autonest">Auto-Acomodar (respeta medidas)</button>
+          <button class="btn" id="btn-fill">Rellenar fila con seleccionado</button>
+          <div class="row-2">
+            <button class="btn" id="btn-dup">Duplicar</button>
+            <button class="btn btn-danger" id="btn-del">Eliminar</button>
+          </div>
+          <div class="field" id="selected-size-panel" style="display:none; margin-top:4px;">
+            <label>Ancho del seleccionado (cm) <span id="sel-dpi-status" class="badge ok">300 DPI</span></label>
+            <input type="number" id="sel-width-cm" step="0.1" min="1" max="120" />
+          </div>
+        </section>
+
+        <!-- 5. Pre-flight Alpha -->
+        <section class="panel-section">
+          <label class="toggle">
+            <input type="checkbox" id="opt-clean-alpha" />
+            <div>
+              <strong>Limpiar Semitransparencias (50%)</strong>
+              <small>Cada píxel sale 100% sólido o 100% transparente al exportar. Recomendado para DTF/UV.</small>
+            </div>
+          </label>
+        </section>
+
+        <!-- 6. Fondo Vista Previa -->
+        <section class="panel-section">
+          <h2>Fondo de vista previa</h2>
+          <div class="seg-control" id="sheet-bg-switch">
+            <button class="seg-btn active" data-bg="bg-checker">Cuadros</button>
+            <button class="seg-btn" data-bg="bg-white">Blanco</button>
+            <button class="seg-btn" data-bg="bg-black">Negro</button>
+          </div>
+          <p class="helper">Solo para revisar contraste. La exportación siempre sale con fondo transparente.</p>
+        </section>
+
+        <!-- 7. Proyecto y Exportación -->
+        <section class="panel-section">
+          <div class="row-2">
+            <button class="btn btn-sm" id="btn-save-json">Guardar JSON</button>
+            <label class="btn btn-sm" style="cursor:pointer;">
+              Abrir JSON
+              <input type="file" id="input-load-json" accept=".json" hidden />
+            </label>
+          </div>
+          <button class="btn btn-success" id="btn-export-png">Exportar Pliego PNG (300 DPI)</button>
+          <p class="helper" id="export-note">Sugerencia: En equipos con poca RAM, usa un pliego de 58×50 cm si notas lentitud.</p>
+        </section>
+
+      </div>
+    </aside>
+
+    <main class="canvas-stage">
+      <div class="floating-bar">
+        <span id="sheet-selection-info">0.0 × 0.0 cm</span>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button class="btn btn-sm" id="btn-zoom-out">−</button>
+          <span id="sheet-zoom-lbl">100%</span>
+          <button class="btn btn-sm" id="btn-zoom-in">+</button>
+          <button class="btn btn-sm" id="btn-zoom-fit">Ajustar</button>
+        </div>
+      </div>
+      <div class="viewport bg-checker" id="sheet-viewport">
+        <canvas id="sheet-canvas"></canvas>
+      </div>
+    </main>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- VISTA 2: PROCESADOR DE SEMITONOS INTELIGENTES             -->
+  <!-- ========================================================= -->
+  <div id="view-halftone" class="workspace-view">
+    <aside class="sidebar">
+      <div class="sidebar-scroll">
+
+        <!-- 1. Subida y Análisis -->
+        <section class="panel-section">
+          <h2>1. Imagen de Origen</h2>
+          <label class="upload-zone">
+            <input type="file" id="ht-upload" accept="image/png,image/jpeg,image/webp" hidden />
+            <strong>+ Cargar Diseño para Tramado</strong>
+            <small>Analizamos contraste, bordes y transparencia</small>
+          </label>
+          <div id="ht-analysis" class="analysis-box" style="display:none;">
+            <strong id="ht-analysis-title">Análisis completado</strong>
+            <div id="ht-analysis-desc"></div>
+          </div>
+        </section>
+
+        <!-- 2. Presets Inteligentes por Sustrato -->
+        <section class="panel-section">
+          <h2>2. Perfil por Sustrato / Técnica</h2>
+          <div class="preset-grid" id="ht-presets">
+            <button class="preset-btn active" data-preset="dtf_dark">DTF Algodón Oscuro</button>
+            <button class="preset-btn" data-preset="dtf_light">DTF Claro / Arena</button>
+            <button class="preset-btn" data-preset="sublimation">Sublimación / Durazno</button>
+            <button class="preset-btn" data-preset="logo_sharp">Logo / Alto Contraste</button>
+          </div>
+          <div class="field" style="margin-top:4px;">
+            <label>Intensidad / Densidad <span id="lbl-density">55%</span></label>
+            <input type="range" id="ht-density" min="10" max="100" value="55" />
+          </div>
+        </section>
+
+        <!-- 3. Ajustes Avanzados Colapsables -->
+        <section class="panel-section">
+          <details>
+            <summary>Ajustes Avanzados (LPI, Ángulo, Ganancia)</summary>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <div class="field">
+                <label>Tamaño de punto (px / celda) <span id="lbl-dotsize">8px</span></label>
+                <input type="range" id="ht-dotsize" min="4" max="24" value="8" />
+              </div>
+              <div class="field">
+                <label>Ángulo de trama <span id="lbl-angle">45°</span></label>
+                <input type="range" id="ht-angle" min="0" max="90" value="45" />
+              </div>
+              <div class="field">
+                <label>Compensación Ganancia (Dot Gain) <span id="lbl-gain">0%</span></label>
+                <input type="range" id="ht-gain" min="-25" max="25" value="0" />
+              </div>
+              <div class="field">
+                <label>Modo de Tramado</label>
+                <select id="ht-mode">
+                  <option value="dots">Puntos Clásicos (Recomendado DTF)</option>
+                  <option value="lines">Líneas / Grabado</option>
+                  <option value="diamond">Diamante / Rombos</option>
+                </select>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" id="ht-knockout" checked />
+                <div>
+                  Knockout de Negro (No-Tinta)
+                  <small>Convierte negros profundos en transparente para prendas negras.</small>
+                </div>
+              </label>
+              <label class="toggle">
+                <input type="checkbox" id="ht-clean-alpha" checked />
+                <div>
+                  Corte Alpha al 50%
+                  <small>Evita halos de poliamida al planchar.</small>
+                </div>
+              </label>
+            </div>
+          </details>
+        </section>
+
+        <!-- 4. Previsualización -->
+        <section class="panel-section">
+          <h2>Fondo de Prenda (Vista Previa)</h2>
+          <div class="seg-control" id="ht-bg-switch">
+            <button class="seg-btn active" data-bg="bg-black">Negro</button>
+            <button class="seg-btn" data-bg="bg-white">Blanco</button>
+            <button class="seg-btn" data-bg="bg-checker">Cuadros</button>
+          </div>
+          <label class="toggle" style="margin-top:4px;">
+            <input type="checkbox" id="ht-compare" />
+            <span>Ver imagen original (Antes / Después)</span>
+          </label>
+        </section>
+
+        <!-- 5. Acciones y Puente al Pliego -->
+        <section class="panel-section">
+          <div class="field">
+            <label>Ancho de salida en Pliego (cm)</label>
+            <input type="number" id="ht-out-width" value="28" min="5" max="58" step="0.5" />
+          </div>
+          <button class="btn btn-primary" id="btn-send-to-sheet">Enviar directo al Pliego DTF →</button>
+          <button class="btn" id="btn-download-ht">Descargar Semitono PNG</button>
+        </section>
+
+      </div>
+    </aside>
+
+    <main class="canvas-stage">
+      <div class="floating-bar">
+        <span id="ht-info">Sube una imagen para iniciar el análisis inteligente.</span>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button class="btn btn-sm" id="ht-zoom-100">100%</button>
+          <button class="btn btn-sm" id="ht-zoom-200">Lupa 200%</button>
+        </div>
+      </div>
+      <div class="viewport bg-black" id="ht-viewport">
+        <canvas id="ht-canvas"></canvas>
+      </div>
+    </main>
+  </div>
+
+<script>
+/* =====================================================================
+ * UTILIDADES GLOBALES
+ * ===================================================================== */
+const DPI = 300;
+const CM_TO_PX = DPI / 2.54; // ~118.11 px/cm
+const PREVIEW_SCALE = 0.12;  // Escala visual del pliego para fluidez en pantalla
+
+function trimCanvas(sourceCanvas) {
+  const ctx = sourceCanvas.getContext('2d');
+  const w = sourceCanvas.width, h = sourceCanvas.height;
+  const imgData = ctx.getImageData(0, 0, w, h).data;
+  let minX = w, minY = h, maxX = 0, maxY = 0, found = false;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const a = imgData[(y * w + x) * 4 + 3];
+      if (a > 10) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+        found = true;
+      }
+    }
+  }
+  if (!found) return sourceCanvas;
+  const tw = maxX - minX + 1, th = maxY - minY + 1;
+  const out = document.createElement('canvas');
+  out.width = tw; out.height = th;
+  out.getContext('2d').drawImage(sourceCanvas, minX, minY, tw, th, 0, 0, tw, th);
+  return out;
+}
+
+function applyAlphaThreshold(ctx, w, h) {
+  const img = ctx.getImageData(0, 0, w, h);
+  const d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    d[i + 3] = d[i + 3] >= 128 ? 255 : 0;
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+/* =====================================================================
+ * NAVEGACIÓN ENTRE PESTAÑAS
+ * ===================================================================== */
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.workspace-view').forEach(v => v.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('view-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+/* =====================================================================
+ * MÓDULO 1: ARMADOR DE PLIEGOS DTF
+ * ===================================================================== */
+const sheetCanvas = document.getElementById('sheet-canvas');
+const sCtx = sheetCanvas.getContext('2d');
+let sheetItems = [];
+let selectedId = null;
+let dragState = null;
+let sheetZoom = 1;
+
+function getSheetDims() {
+  const wCm = parseFloat(document.getElementById('sheet-w').value) || 58;
+  const hCm = parseFloat(document.getElementById('sheet-h').value) || 100;
+  return { wCm, hCm };
+}
+
+function updateSheetBadge() {
+  const { wCm, hCm } = getSheetDims();
+  const wPx = Math.round(wCm * CM_TO_PX);
+  const hPx = Math.round(hCm * CM_TO_PX);
+  const mp = ((wPx * hPx) / 1e6).toFixed(1);
+  document.getElementById('sheet-px-badge').textContent = `${wPx}×${hPx}px (${mp}MP)`;
+  sheetCanvas.width = Math.round(wPx * PREVIEW_SCALE);
+  sheetCanvas.height = Math.round(hPx * PREVIEW_SCALE);
+  sheetCanvas.style.width = `${Math.round(sheetCanvas.width * sheetZoom)}px`;
+  sheetCanvas.style.height = `${Math.round(sheetCanvas.height * sheetZoom)}px`;
+  renderSheet();
+}
+
+function addDesignToSheet(imgCanvas, name, targetWidthCm = null) {
+  const autoTrim = document.getElementById('opt-autotrim').checked;
+  const finalCanvas = autoTrim ? trimCanvas(imgCanvas) : imgCanvas;
+  const aspect = finalCanvas.height / finalCanvas.width;
+  const wCm = targetWidthCm || Math.min(25, Math.max(8, finalCanvas.width / CM_TO_PX));
+  const hCm = wCm * aspect;
+
+  const item = {
+    id: Date.now() + Math.random(),
+    name: name || 'Diseño.png',
+    canvas: finalCanvas,
+    dataUrl: finalCanvas.toDataURL('image/png'),
+    xCm: 1,
+    yCm: 1,
+    wCm,
+    hCm,
+    origW: finalCanvas.width,
+    origH: finalCanvas.height
+  };
+  sheetItems.push(item);
+  selectedId = item.id;
+  autoNestSheet();
+  renderInventory();
+  renderSheet();
+}
+
+function renderInventory() {
+  const ul = document.getElementById('sheet-inventory');
+  if (sheetItems.length === 0) {
+    ul.innerHTML = '<li class="empty-msg">Sube tus diseños o envíalos desde Semitonos.</li>';
+    document.getElementById('selected-size-panel').style.display = 'none';
+    return;
+  }
+  ul.innerHTML = '';
+  sheetItems.forEach(item => {
+    const li = document.createElement('li');
+    li.className = 'inv-item' + (item.id === selectedId ? ' selected' : '');
+    li.innerHTML = `
+      <img class="inv-thumb" src="${item.dataUrl}" alt="" />
+      <div class="inv-info">
+        <strong>${item.name}</strong>
+        <small>${item.wCm.toFixed(1)} × ${item.hCm.toFixed(1)} cm</small>
+      </div>
+    `;
+    li.onclick = () => { selectedId = item.id; renderInventory(); renderSheet(); };
+    ul.appendChild(li);
+  });
+
+  const sel = sheetItems.find(i => i.id === selectedId);
+  if (sel) {
+    document.getElementById('selected-size-panel').style.display = 'flex';
+    document.getElementById('sel-width-cm').value = sel.wCm.toFixed(1);
+    const effDpi = Math.round(sel.origW / (sel.wCm / 2.54));
+    const badge = document.getElementById('sel-dpi-status');
+    badge.textContent = `${effDpi} DPI`;
+    badge.className = 'badge ' + (effDpi >= 200 ? 'ok' : 'warn');
+    document.getElementById('sheet-selection-info').textContent = `${sel.wCm.toFixed(1)} × ${sel.hCm.toFixed(1)} cm`;
+  } else {
+    document.getElementById('sheet-selection-info').textContent = '0.0 × 0.0 cm';
+  }
+}
+
+function renderSheet() {
+  const { wCm, hCm } = getSheetDims();
+  sCtx.clearRect(0, 0, sheetCanvas.width, sheetCanvas.height);
+
+  let maxUsedY = 0;
+  let totalArea = 0;
+
+  sheetItems.forEach(item => {
+    const x = item.xCm * CM_TO_PX * PREVIEW_SCALE;
+    const y = item.yCm * CM_TO_PX * PREVIEW_SCALE;
+    const w = item.wCm * CM_TO_PX * PREVIEW_SCALE;
+    const h = item.hCm * CM_TO_PX * PREVIEW_SCALE;
+    sCtx.drawImage(item.canvas, x, y, w, h);
+
+    if (item.id === selectedId) {
+      sCtx.strokeStyle = '#00e5ff';
+      sCtx.lineWidth = 2;
+      sCtx.strokeRect(x, y, w, h);
+    }
+    if (item.yCm + item.hCm > maxUsedY) maxUsedY = item.yCm + item.hCm;
+    totalArea += (item.wCm * item.hCm);
+  });
+
+  const eff = Math.min(100, Math.round((totalArea / (wCm * Math.max(maxUsedY, 1))) * 100)) || 0;
+  document.getElementById('metric-height').textContent = `${maxUsedY.toFixed(1)} de ${hCm} cm`;
+  document.getElementById('metric-eff').textContent = `${sheetItems.length ? eff : 0}%`;
+  document.getElementById('metric-bar').style.width = `${Math.min(100, (maxUsedY / hCm) * 100)}%`;
+}
+
+function autoNestSheet() {
+  const { wCm } = getSheetDims();
+  const gap = parseFloat(document.getElementById('sheet-gap').value) || 0.5;
+  let curX = gap, curY = gap, rowH = 0;
+  sheetItems.forEach(item => {
+    if (curX + item.wCm + gap > wCm && curX > gap) {
+      curX = gap;
+      curY += rowH + gap;
+      rowH = 0;
+    }
+    item.xCm = curX;
+    item.yCm = curY;
+    curX += item.wCm + gap;
+    if (item.hCm > rowH) rowH = item.hCm;
+  });
+  renderSheet();
+}
+
+// Eventos Sheet
+document.getElementById('sheet-w').addEventListener('change', updateSheetBadge);
+document.getElementById('sheet-h').addEventListener('change', updateSheetBadge);
+document.getElementById('btn-autonest').addEventListener('click', autoNestSheet);
+
+document.getElementById('sel-width-cm').addEventListener('input', (e) => {
+  const sel = sheetItems.find(i => i.id === selectedId);
+  if (!sel) return;
+  const val = parseFloat(e.target.value);
+  if (val > 0) {
+    const aspect = sel.origH / sel.origW;
+    sel.wCm = val;
+    sel.hCm = val * aspect;
+    renderInventory();
+    renderSheet();
+  }
+});
+
+document.getElementById('btn-dup').addEventListener('click', () => {
+  const sel = sheetItems.find(i => i.id === selectedId);
+  if (!sel) return;
+  const copy = { ...sel, id: Date.now() + Math.random(), xCm: sel.xCm + 1, yCm: sel.yCm + 1 };
+  sheetItems.push(copy);
+  selectedId = copy.id;
+  autoNestSheet();
+  renderInventory();
+});
+
+document.getElementById('btn-fill').addEventListener('click', () => {
+  const sel = sheetItems.find(i => i.id === selectedId);
+  if (!sel) return;
+  const { wCm } = getSheetDims();
+  const gap = parseFloat(document.getElementById('sheet-gap').value) || 0.5;
+  const count = Math.max(1, Math.floor((wCm - gap) / (sel.wCm + gap)));
+  for (let i = 1; i < count; i++) {
+    sheetItems.push({ ...sel, id: Date.now() + Math.random() + i });
+  }
+  autoNestSheet();
+  renderInventory();
+});
+
+document.getElementById('btn-del').addEventListener('click', () => {
+  sheetItems = sheetItems.filter(i => i.id !== selectedId);
+  selectedId = sheetItems.length ? sheetItems[0].id : null;
+  renderInventory();
+  renderSheet();
+});
+
+document.getElementById('sheet-upload').addEventListener('change', (e) => {
+  Array.from(e.target.files).forEach(file => {
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas');
+        c.width = img.width; c.height = img.height;
+        c.getContext('2d').drawImage(img, 0, 0);
+        addDesignToSheet(c, file.name);
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+  e.target.value = '';
+});
+
+// Arrastre directo en canvas
+sheetCanvas.addEventListener('mousedown', (e) => {
+  const rect = sheetCanvas.getBoundingClientRect();
+  const mx = (e.clientX - rect.left) / sheetZoom / (CM_TO_PX * PREVIEW_SCALE);
+  const my = (e.clientY - rect.top) / sheetZoom / (CM_TO_PX * PREVIEW_SCALE);
+  for (let i = sheetItems.length - 1; i >= 0; i--) {
+    const it = sheetItems[i];
+    if (mx >= it.xCm && mx <= it.xCm + it.wCm && my >= it.yCm && my <= it.yCm + it.hCm) {
+      selectedId = it.id;
+      dragState = { item: it, offX: mx - it.xCm, offY: my - it.yCm };
+      renderInventory();
+      renderSheet();
+      return;
+    }
+  }
+});
+window.addEventListener('mousemove', (e) => {
+  if (!dragState) return;
+  const rect = sheetCanvas.getBoundingClientRect();
+  const mx = (e.clientX - rect.left) / sheetZoom / (CM_TO_PX * PREVIEW_SCALE);
+  const my = (e.clientY - rect.top) / sheetZoom / (CM_TO_PX * PREVIEW_SCALE);
+  dragState.item.xCm = Math.max(0, mx - dragState.offX);
+  dragState.item.yCm = Math.max(0, my - dragState.offY);
+  renderSheet();
+});
+window.addEventListener('mouseup', () => { dragState = null; });
+
+// Zoom Pliego
+document.getElementById('btn-zoom-in').onclick = () => { sheetZoom = Math.min(2.5, sheetZoom + 0.15); updateZoom(); };
+document.getElementById('btn-zoom-out').onclick = () => { sheetZoom = Math.max(0.35, sheetZoom - 0.15); updateZoom(); };
+document.getElementById('btn-zoom-fit').onclick = () => { sheetZoom = 1; updateZoom(); };
+function updateZoom() {
+  document.getElementById('sheet-zoom-lbl').textContent = Math.round(sheetZoom * 100) + '%';
+  sheetCanvas.style.width = `${Math.round(sheetCanvas.width * sheetZoom)}px`;
+  sheetCanvas.style.height = `${Math.round(sheetCanvas.height * sheetZoom)}px`;
+}
+
+// Fondo vista previa Pliego
+document.querySelectorAll('#sheet-bg-switch .seg-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('#sheet-bg-switch .seg-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('sheet-viewport').className = 'viewport ' + btn.dataset.bg;
+  };
+});
+
+// Exportación PNG 300 DPI real
+document.getElementById('btn-export-png').onclick = () => {
+  if (sheetItems.length === 0) return alert('Agrega al menos un diseño al pliego.');
+  const { wCm, hCm } = getSheetDims();
+  const out = document.createElement('canvas');
+  out.width = Math.round(wCm * CM_TO_PX);
+  out.height = Math.round(hCm * CM_TO_PX);
+  const oCtx = out.getContext('2d');
+  sheetItems.forEach(item => {
+    oCtx.drawImage(
+      item.canvas,
+      Math.round(item.xCm * CM_TO_PX),
+      Math.round(item.yCm * CM_TO_PX),
+      Math.round(item.wCm * CM_TO_PX),
+      Math.round(item.hCm * CM_TO_PX)
+    );
+  });
+  if (document.getElementById('opt-clean-alpha').checked) {
+    applyAlphaThreshold(oCtx, out.width, out.height);
+  }
+  const link = document.createElement('a');
+  link.download = `pliego_dtf_${wCm}x${hCm}cm_300dpi.png`;
+  link.href = out.toDataURL('image/png');
+  link.click();
+};
+
+// Guardar / Abrir JSON
+document.getElementById('btn-save-json').onclick = () => {
+  const { wCm, hCm } = getSheetDims();
+  const payload = { wCm, hCm, items: sheetItems.map(i => ({ name: i.name, dataUrl: i.dataUrl, xCm: i.xCm, yCm: i.yCm, wCm: i.wCm, hCm: i.hCm, origW: i.origW, origH: i.origH })) };
+  const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'proyecto_dtf.json';
+  a.click();
+};
+
+document.getElementById('input-load-json').onchange = (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    const data = JSON.parse(ev.target.result);
+    document.getElementById('sheet-w').value = data.wCm;
+    document.getElementById('sheet-h').value = data.hCm;
+    sheetItems = [];
+    data.items.forEach(it => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas');
+        c.width = img.width; c.height = img.height;
+        c.getContext('2d').drawImage(img, 0, 0);
+        sheetItems.push({ ...it, id: Date.now() + Math.random(), canvas: c });
+        renderInventory(); renderSheet();
+      };
+      img.src = it.dataUrl;
+    });
+    updateSheetBadge();
+  };
+  r.readAsText(file);
+};
+
+/* =====================================================================
+ * MÓDULO 2: PROCESADOR DE SEMITONOS INTELIGENTES
+ * ===================================================================== */
+const htCanvas = document.getElementById('ht-canvas');
+const htCtx = htCanvas.getContext('2d');
+let htSourceImg = null;
+let htProcessedCanvas = null;
+let htZoom = 1;
+
+const HT_PRESETS = {
+  dtf_dark:    { density: 55, dotSize: 8,  angle: 45, gain: -5, mode: 'dots',    knockout: true,  cleanAlpha: true,  label: 'DTF Algodón Oscuro' },
+  dtf_light:   { density: 65, dotSize: 7,  angle: 45, gain: 0,  mode: 'dots',    knockout: false, cleanAlpha: true,  label: 'DTF Claro / Arena' },
+  sublimation: { density: 70, dotSize: 6,  angle: 30, gain: 5,  mode: 'dots',    knockout: false, cleanAlpha: false, label: 'Sublimación / Durazno' },
+  logo_sharp:  { density: 45, dotSize: 10, angle: 45, gain: -10,mode: 'diamond', knockout: true,  cleanAlpha: true,  label: 'Logo / Alto Contraste' }
+};
+
+function analyzeImageAndRecommend(img) {
+  const c = document.createElement('canvas');
+  const s = Math.min(1, 200 / Math.max(img.width, img.height));
+  c.width = Math.max(1, Math.round(img.width * s));
+  c.height = Math.max(1, Math.round(img.height * s));
+  const ctx = c.getContext('2d');
+  ctx.drawImage(img, 0, 0, c.width, c.height);
+  const d = ctx.getImageData(0, 0, c.width, c.height).data;
+
+  let darkPixels = 0, brightPixels = 0, hasPartialAlpha = false, total = 0;
+  for (let i = 0; i < d.length; i += 4) {
+    const a = d[i + 3];
+    if (a > 10 && a < 245) hasPartialAlpha = true;
+    if (a > 50) {
+      const luma = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+      if (luma < 60) darkPixels++;
+      if (luma > 200) brightPixels++;
+      total++;
+    }
+  }
+  const darkRatio = darkPixels / Math.max(1, total);
+  const brightRatio = brightPixels / Math.max(1, total);
+
+  let rec = 'dtf_dark';
+  let reason = 'Rango tonal equilibrado: se aplica knockout conservador y ganancia -5% para evitar bloque plástico.';
+  if (darkRatio > 0.35 && brightRatio > 0.25) {
+    rec = 'logo_sharp';
+    reason = 'Detectado alto contraste (tipo logo/vector): punto más abierto para nitidez al planchar.';
+  } else if (darkRatio < 0.15) {
+    rec = 'dtf_light';
+    reason = 'Predominan tonos claros: se desactiva knockout negro para conservar detalle.';
+  }
+  if (hasPartialAlpha) {
+    reason += ' Se detectaron semitransparencias: corte Alpha 50% activado automáticamente.';
+  }
+
+  document.getElementById('ht-analysis').style.display = 'block';
+  document.getElementById('ht-analysis-title').textContent = `Sugerencia: ${HT_PRESETS[rec].label}`;
+  document.getElementById('ht-analysis-desc').textContent = reason;
+  applyPreset(rec);
+}
+
+function applyPreset(key) {
+  const p = HT_PRESETS[key];
+  document.querySelectorAll('#ht-presets .preset-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === key));
+  document.getElementById('ht-density').value = p.density;
+  document.getElementById('ht-dotsize').value = p.dotSize;
+  document.getElementById('ht-angle').value = p.angle;
+  document.getElementById('ht-gain').value = p.gain;
+  document.getElementById('ht-mode').value = p.mode;
+  document.getElementById('ht-knockout').checked = p.knockout;
+  document.getElementById('ht-clean-alpha').checked = p.cleanAlpha;
+  renderHalftone();
+}
+
+function renderHalftone() {
+  if (!htSourceImg) return;
+  const density = parseInt(document.getElementById('ht-density').value, 10);
+  const cell = parseInt(document.getElementById('ht-dotsize').value, 10);
+  const gain = parseInt(document.getElementById('ht-gain').value, 10);
+  const angleDeg = parseInt(document.getElementById('ht-angle').value, 10);
+  const mode = document.getElementById('ht-mode').value;
+  const knockout = document.getElementById('ht-knockout').checked;
+  const cleanAlpha = document.getElementById('ht-clean-alpha').checked;
+  const compare = document.getElementById('ht-compare').checked;
+
+  document.getElementById('lbl-density').textContent = density + '%';
+  document.getElementById('lbl-dotsize').textContent = cell + 'px';
+  document.getElementById('lbl-angle').textContent = angleDeg + '°';
+  document.getElementById('lbl-gain').textContent = (gain >= 0 ? '+' : '') + gain + '%';
+
+  const maxDim = 1000;
+  const scale = Math.min(1, maxDim / Math.max(htSourceImg.width, htSourceImg.height));
+  const w = Math.round(htSourceImg.width * scale);
+  const h = Math.round(htSourceImg.height * scale);
+
+  htCanvas.width = w;
+  htCanvas.height = h;
+  htCanvas.style.width = `${Math.round(w * htZoom)}px`;
+
+  if (compare) {
+    htCtx.clearRect(0, 0, w, h);
+    htCtx.drawImage(htSourceImg, 0, 0, w, h);
+    return;
+  }
+
+  const srcC = document.createElement('canvas');
+  srcC.width = w; srcC.height = h;
+  const sCtx2 = srcC.getContext('2d');
+  sCtx2.drawImage(htSourceImg, 0, 0, w, h);
+  const srcData = sCtx2.getImageData(0, 0, w, h).data;
+
+  const outC = document.createElement('canvas');
+  outC.width = w; outC.height = h;
+  const oCtx = outC.getContext('2d');
+
+  const densityFactor = (density / 100) + (gain / 100);
+  const angleRad = (angleDeg * Math.PI) / 180;
+
+  for (let y = cell / 2; y < h; y += cell) {
+    for (let x = cell / 2; x < w; x += cell) {
+      const ix = Math.floor(x), iy = Math.floor(y);
+      const idx = (iy * w + ix) * 4;
+      const r = srcData[idx], g = srcData[idx + 1], b = srcData[idx + 2], a = srcData[idx + 3];
+      if (a < 40) continue;
+
+      const luma = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      if (knockout && luma < 0.18) continue;
+
+      const rad = Math.max(0, Math.min(cell * 0.58, (cell * 0.55) * (0.25 + luma * 0.85) * densityFactor * 1.4));
+      if (rad < 0.7) continue;
+
+      oCtx.fillStyle = `rgba(${r},${g},${b},1)`;
+      oCtx.save();
+      oCtx.translate(x, y);
+      oCtx.rotate(angleRad);
+      if (mode === 'dots') {
+        oCtx.beginPath();
+        oCtx.arc(0, 0, rad, 0, Math.PI * 2);
+        oCtx.fill();
+      } else if (mode === 'lines') {
+        oCtx.fillRect(-cell / 2, -rad * 0.7, cell, rad * 1.4);
+      } else {
+        oCtx.fillRect(-rad * 0.85, -rad * 0.85, rad * 1.7, rad * 1.7);
+      }
+      oCtx.restore();
+    }
+  }
+
+  if (cleanAlpha) applyAlphaThreshold(oCtx, w, h);
+  htProcessedCanvas = outC;
+  htCtx.clearRect(0, 0, w, h);
+  htCtx.drawImage(outC, 0, 0);
+  document.getElementById('ht-info').textContent = `Tramado listo: ${w}×${h}px · Modo ${mode} · ${angleDeg}°`;
+}
+
+document.getElementById('ht-upload').onchange = (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      htSourceImg = img;
+      analyzeImageAndRecommend(img);
+    };
+    img.src = ev.target.result;
+  };
+  r.readAsDataURL(file);
+};
+
+document.querySelectorAll('#ht-presets .preset-btn').forEach(btn => {
+  btn.onclick = () => applyPreset(btn.dataset.preset);
+});
+['ht-density', 'ht-dotsize', 'ht-angle', 'ht-gain', 'ht-mode', 'ht-knockout', 'ht-clean-alpha', 'ht-compare'].forEach(id => {
+  document.getElementById(id).addEventListener('input', renderHalftone);
+  document.getElementById(id).addEventListener('change', renderHalftone);
+});
+document.querySelectorAll('#ht-bg-switch .seg-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('#ht-bg-switch .seg-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('ht-viewport').className = 'viewport ' + btn.dataset.bg;
+  };
+});
+document.getElementById('ht-zoom-100').onclick = () => { htZoom = 1; renderHalftone(); };
+document.getElementById('ht-zoom-200').onclick = () => { htZoom = 2; renderHalftone(); };
+
+// Puente directo al Pliego DTF
+document.getElementById('btn-send-to-sheet').onclick = () => {
+  if (!htProcessedCanvas) return alert('Primero carga una imagen en el tramador.');
+  const targetW = parseFloat(document.getElementById('ht-out-width').value) || 28;
+  addDesignToSheet(htProcessedCanvas, 'Semitono_DTF.png', targetW);
+  document.querySelector('.tab-btn[data-tab="sheet"]').click();
+};
+
+document.getElementById('btn-download-ht').onclick = () => {
+  if (!htProcessedCanvas) return alert('Primero carga una imagen en el tramador.');
+  const a = document.createElement('a');
+  a.download = 'semitono_fragmenta2_dtf.png';
+  a.href = htProcessedCanvas.toDataURL('image/png');
+  a.click();
+};
+
+// Inicializar
+updateSheetBadge();
+</script>
+</body>
+</html>
